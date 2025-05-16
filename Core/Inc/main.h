@@ -41,6 +41,9 @@ extern "C" {
 
 /* Exported constants --------------------------------------------------------*/
 /* USER CODE BEGIN EC */
+#define ACTUAL_SAMPLE_RATE		48000
+
+#define TLV320_I2C_ADDRESS (0x30)
 
 /* USER CODE END EC */
 
@@ -57,8 +60,6 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define UNFINISHED_FRAME_Pin GPIO_PIN_6
-#define UNFINISHED_FRAME_GPIO_Port GPIOC
 #define MCU_INITIALIZED_Pin GPIO_PIN_7
 #define MCU_INITIALIZED_GPIO_Port GPIOC
 #define REVERB_ON_Pin GPIO_PIN_8
