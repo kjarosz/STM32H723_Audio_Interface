@@ -43,7 +43,6 @@ void setFlangerParam(Parameter parameter, uint32_t intVal) {
 
 void initializeInterface() {
 
-
 	TLV320_Initialize();
 	HAL_Delay(50);
 
@@ -69,11 +68,11 @@ void processAudio() {
 		  }
 	  }
 
-	  if (!effectSwitchDown && HAL_GPIO_ReadPin(REVERB_SWITCH_GPIO_Port, REVERB_SWITCH_Pin)) {
+	  if (!effectSwitchDown && HAL_GPIO_ReadPin(EFFECT_SWITCH_GPIO_Port, EFFECT_SWITCH_Pin)) {
 		  effectSwitchDown = 1;
 		  effectOn = !effectOn;
-		  HAL_GPIO_WritePin(REVERB_ON_GPIO_Port, REVERB_ON_Pin, (GPIO_PinState)effectOn);
-	  } else if (effectSwitchDown && !HAL_GPIO_ReadPin(REVERB_SWITCH_GPIO_Port, REVERB_SWITCH_Pin)) {
+		  HAL_GPIO_WritePin(EFFECT_ON_GPIO_Port, EFFECT_ON_Pin, (GPIO_PinState)effectOn);
+	  } else if (effectSwitchDown && !HAL_GPIO_ReadPin(EFFECT_SWITCH_GPIO_Port, EFFECT_SWITCH_Pin)) {
 		  effectSwitchDown = 0;
 	  }
 	}
