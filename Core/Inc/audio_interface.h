@@ -39,7 +39,7 @@ extern volatile int16_t *outBufPtr;
 
 extern volatile uint8_t dataReady;
 extern volatile uint8_t effectOn;
-extern uint8_t effectSwitchDown;
+extern volatile uint8_t effectSwitchDown;
 
 extern volatile uint32_t params[PARAMETERS];
 extern uint32_t oldParams[PARAMETERS];

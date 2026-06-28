@@ -18,7 +18,7 @@ volatile int16_t *outBufPtr;
 
 volatile uint8_t dataReady;
 volatile uint8_t effectOn;
-uint8_t effectSwitchDown;
+volatile uint8_t effectSwitchDown;
 
 Flanger<float, MAX_DELAY> flanger;
 
@@ -66,14 +66,6 @@ void processAudio() {
 		  for(uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
 			  outBufPtr[i] = inBufPtr[i];
 		  }
-	  }
-
-	  if (!effectSwitchDown && HAL_GPIO_ReadPin(EFFECT_SWITCH_GPIO_Port, EFFECT_SWITCH_Pin)) {
-		  effectSwitchDown = 1;
-		  effectOn = !effectOn;
-		  HAL_GPIO_WritePin(EFFECT_ON_GPIO_Port, EFFECT_ON_Pin, (GPIO_PinState)effectOn);
-	  } else if (effectSwitchDown && !HAL_GPIO_ReadPin(EFFECT_SWITCH_GPIO_Port, EFFECT_SWITCH_Pin)) {
-		  effectSwitchDown = 0;
 	  }
 	}
 }
