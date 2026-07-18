@@ -20,7 +20,7 @@ extern "C" {
 #define BUFFER_SIZE       256
 #define HALF_BUFFER_SIZE  (BUFFER_SIZE/2)
 const uint16_t MIN_DELAY = 10;
-const uint16_t MAX_DELAY = 4890;
+const uint16_t MAX_DELAY = 4096;
 
 
 const uint32_t PARAM_DEAD_ZONE = (0.01*FLOAT_TO_UINT12);

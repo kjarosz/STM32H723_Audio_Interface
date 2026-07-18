@@ -56,11 +56,11 @@ void processAudio() {
 	  if (effectOn) {
 		  if (dataReady) {
 			  dataReady = 0;
+			  arm_q15_to_float(inBufPtr, floatBufPtr, HALF_BUFFER_SIZE);
 			  for (uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
-				  float sample = inBufPtr[i]*INT16_TO_FLOAT;
-				  float output = flanger.flange(sample);
-				  outBufPtr[i] = output*FLOAT_TO_INT16;
+				  floatBufPtr[i] = flanger.flange(floatBufPtr[i]);
 			  }
+			  arm_float_to_q15(floatBufPtr, outBufPtr, HALF_BUFFER_SIZE);
 		  }
 	  } else {
 		  for(uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
