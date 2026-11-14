@@ -95,7 +95,7 @@ float cosTable[COS_TABLE_SIZE] = {
 
 float fastCos(float t)
 {
-	float d = t * COS_TAdo I get BLE_SIZE;
+	float d = t * COS_TABLE_SIZE;
 	int i = (int)d % COS_TABLE_SIZE;
 	int j = (i + 1) % COS_TABLE_SIZE;
 	// t -> 0 to 2pi rads (0 - 100 % of cycle)

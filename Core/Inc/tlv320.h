@@ -65,6 +65,7 @@ namespace TLV320 {
 		Flag pll:1;
 		ClockDivQ clockDivQ:4;
 		ClockDivP clockDivP:3;
+		uint8_t clockDivJ:6;
 	};
 
 

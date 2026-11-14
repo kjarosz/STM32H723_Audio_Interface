@@ -15,11 +15,13 @@
 
 volatile int16_t *inBufPtr;
 volatile int16_t *outBufPtr;
+float32_t floatBufPtr[HALF_BUFFER_SIZE];
 
 volatile uint8_t dataReady;
 volatile uint8_t effectOn;
 volatile uint8_t effectSwitchDown;
 
+int16_t sin_lut[UINT16_MAX];
 Flanger<float, MAX_DELAY> flanger;
 
 volatile uint32_t params[PARAMETERS];
@@ -42,30 +44,38 @@ void setFlangerParam(Parameter parameter, uint32_t intVal) {
 }
 
 void initializeInterface() {
-
 	TLV320_Initialize();
 	HAL_Delay(50);
 
 	for (uint8_t i = 0; i < PARAMETERS; i++) {
 		setFlangerParam((Parameter) i, params[i]);
 	}
+
+	for (int32_t i = 0; i < UINT16_MAX; i++) {
+	  double phase = i * 2 * PI / UINT16_MAX;
+	  sin_lut[i] = (int16_t)(sin(phase) * INT16_MAX);
+	}
 }
 
 void processAudio() {
+  double frequency = 440.0;
+  double sample_rate = 48000;
+  uint16_t phase = 0;
+  uint16_t phase_increment = (uint16_t)(frequency/sample_rate * 65536.0);
 	while(1) {
-	  if (effectOn) {
-		  if (dataReady) {
-			  dataReady = 0;
-			  arm_q15_to_float(inBufPtr, floatBufPtr, HALF_BUFFER_SIZE);
-			  for (uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
-				  floatBufPtr[i] = flanger.flange(floatBufPtr[i]);
+    if (dataReady) {
+//      if (effectOn) {
+//			  arm_q15_to_float((const q15_t*)inBufPtr, floatBufPtr, HALF_BUFFER_SIZE);
+//			  for (uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
+//				  floatBufPtr[i] = flanger.flange(floatBufPtr[i]);
+//			  }
+//			  arm_float_to_q15(floatBufPtr, (q15_t*)outBufPtr, HALF_BUFFER_SIZE);
+//      } else {
+			  for (uint16_t i = 0; i < HALF_BUFFER_SIZE; i++, phase += phase_increment) {
+				  outBufPtr[i] = inBufPtr[i];
 			  }
-			  arm_float_to_q15(floatBufPtr, outBufPtr, HALF_BUFFER_SIZE);
-		  }
-	  } else {
-		  for(uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
-			  outBufPtr[i] = inBufPtr[i];
-		  }
+//		  }
+      dataReady = 0;
 	  }
 	}
 }
@@ -79,9 +89,10 @@ void TLV320_Initialize(void)
 
 	{
 		ClockDivisionConfig conf;
-		conf.pll = Disabled;
-		conf.clockDivQ = Q_2;
-		conf.clockDivP = P_8;
+		conf.pll = Enabled;
+		conf.clockDivQ = Q_8;
+		conf.clockDivP = P_1;
+		conf.clockDivJ = 8;
 		ConfigureClockDividers(conf);
 	}
 
@@ -167,7 +178,7 @@ void TLV320_Initialize(void)
 	}
 
 	// CODEC_CLKIN uses CLKDIV_OUT
-	SelectCodecClock(CLKDIV_OUT);
+	SelectCodecClock(PLLDIV_OUT);
 
 	// Indicate codec initialized
 	HAL_GPIO_WritePin(CODEC_INITIALIZED_GPIO_Port, CODEC_INITIALIZED_Pin, GPIO_PIN_SET);

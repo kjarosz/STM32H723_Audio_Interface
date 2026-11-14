@@ -60,16 +60,16 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define MCU_INITIALIZED_Pin GPIO_PIN_0
+#define CODEC_RESET_Pin GPIO_PIN_6
+#define CODEC_RESET_GPIO_Port GPIOG
+#define EFFECT_ON_Pin GPIO_PIN_12
+#define EFFECT_ON_GPIO_Port GPIOG
+#define CODEC_INITIALIZED_Pin GPIO_PIN_13
+#define CODEC_INITIALIZED_GPIO_Port GPIOG
+#define MCU_INITIALIZED_Pin GPIO_PIN_14
 #define MCU_INITIALIZED_GPIO_Port GPIOG
-#define CODEC_INITIALIZED_Pin GPIO_PIN_7
-#define CODEC_INITIALIZED_GPIO_Port GPIOE
-#define CODEC_RESET_Pin GPIO_PIN_11
-#define CODEC_RESET_GPIO_Port GPIOB
-#define EFFECT_ON_Pin GPIO_PIN_8
-#define EFFECT_ON_GPIO_Port GPIOC
-#define EFFECT_SWITCH_Pin GPIO_PIN_9
-#define EFFECT_SWITCH_GPIO_Port GPIOC
+#define EFFECT_SWITCH_Pin GPIO_PIN_3
+#define EFFECT_SWITCH_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

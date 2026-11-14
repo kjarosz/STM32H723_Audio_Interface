@@ -86,6 +86,12 @@ void TLV320::ConfigureClockDividers(TLV320::ClockDivisionConfig config)
 	TLV320_WriteRegister(TLV320_PLL_REGISTER_A, field);
 	uint8_t r_field = TLV320_ReadRegister(TLV320_PLL_REGISTER_A);
 	if (field != r_field) Error_Handler();
+
+	field = config.clockDivJ << 2;
+	TLV320_WriteRegister(TLV320_PLL_REGISTER_B, field);
+	r_field = TLV320_ReadRegister(TLV320_PLL_REGISTER_B);
+	if (field != r_field) Error_Handler();
+
 }
 
 void TLV320::WriteCodecDataPath(TLV320::CodecDataPathConf config)
