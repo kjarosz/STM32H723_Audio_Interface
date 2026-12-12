@@ -21,7 +21,6 @@ volatile uint8_t dataReady;
 volatile uint8_t effectOn;
 volatile uint8_t effectSwitchDown;
 
-int16_t sin_lut[UINT16_MAX];
 Flanger<float, MAX_DELAY> flanger;
 
 volatile uint32_t params[PARAMETERS];
@@ -62,19 +61,20 @@ void processAudio() {
   double sample_rate = 48000;
   uint16_t phase = 0;
   uint16_t phase_increment = (uint16_t)(frequency/sample_rate * 65536.0);
+
 	while(1) {
     if (dataReady) {
-//      if (effectOn) {
-//			  arm_q15_to_float((const q15_t*)inBufPtr, floatBufPtr, HALF_BUFFER_SIZE);
-//			  for (uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
-//				  floatBufPtr[i] = flanger.flange(floatBufPtr[i]);
-//			  }
-//			  arm_float_to_q15(floatBufPtr, (q15_t*)outBufPtr, HALF_BUFFER_SIZE);
-//      } else {
+      if (effectOn) {
+			  arm_q15_to_float((const q15_t*)inBufPtr, floatBufPtr, HALF_BUFFER_SIZE);
+			  for (uint8_t i = 0; i < HALF_BUFFER_SIZE; i += 2) {
+				  floatBufPtr[i] = flanger.flange(floatBufPtr[i]);
+			  }
+			  arm_float_to_q15(floatBufPtr, (q15_t*)outBufPtr, HALF_BUFFER_SIZE);
+      } else {
 			  for (uint16_t i = 0; i < HALF_BUFFER_SIZE; i++, phase += phase_increment) {
 				  outBufPtr[i] = inBufPtr[i];
 			  }
-//		  }
+		  }
       dataReady = 0;
 	  }
 	}
