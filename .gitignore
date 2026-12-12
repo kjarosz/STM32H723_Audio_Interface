@@ -7,3 +7,9 @@
 
 Experiments
 Experiments\*
+
+# CMake
+/build/
+/compile_commands.json
+CMakeUserPresets.json
+.cache/

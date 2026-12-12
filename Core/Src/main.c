@@ -21,7 +21,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#include "audio_interface.h"
+#include "app.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -54,10 +54,6 @@ TIM_HandleTypeDef htim1;
 TIM_HandleTypeDef htim2;
 
 /* USER CODE BEGIN PV */
-volatile int16_t i2sData[BUFFER_SIZE];
-volatile int16_t i2sRxData[BUFFER_SIZE];
-int16_t bufferStart;
-uint8_t effectSwitchDebouncer;
 
 /* USER CODE END PV */
 
@@ -76,59 +72,7 @@ static void MX_TIM2_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-#pragma GCC push_options
-#pragma GCC optimize ("O0")
-
-void HAL_SAI_RxHalfCpltCallback(SAI_HandleTypeDef *hsai) {
-  if (dataReady) {
-    Error_Handler();
-  }
-
-	inBufPtr = &i2sRxData[0];
-	outBufPtr = &i2sData[0];
-
-	dataReady = 1;
-}
-
-void HAL_SAI_RxCpltCallback(SAI_HandleTypeDef *hsai) {
-  if (dataReady) {
-    Error_Handler();
-  }
-
-	inBufPtr = &i2sRxData[HALF_BUFFER_SIZE];
-	outBufPtr = &i2sData[HALF_BUFFER_SIZE];
-
-	dataReady = 1;
-}
-
-void HAL_ADC_ConvCpltCallback(ADC_HandleTypeDef* hadc) {
-	for(uint8_t i = 0; i < PARAMETERS; i++) {
-		uint32_t diff = params[i] > oldParams[i]
-			  ? params[i] - oldParams[i]
-			  : oldParams[i] - params[i];
-		if (diff > PARAM_DEAD_ZONE) {
-			oldParams[i] = params[i];
-			setFlangerParam((Parameter)i, oldParams[i]);
-		}
-	}
-}
-
-void HAL_TIM_PeriodElapsedCallback(TIM_HandleTypeDef* htim) {
-  if (htim == &htim2) {
-    GPIO_PinState state = HAL_GPIO_ReadPin(EFFECT_SWITCH_GPIO_Port, EFFECT_SWITCH_Pin);
-    effectSwitchDown = (effectSwitchDown << 1) | state;
-    uint8_t switchPressed = effectSwitchDown == 0xFF;
-    if (switchPressed && effectSwitchDebouncer) {
-      effectOn = !effectOn;
-      effectSwitchDebouncer = 0;
-      HAL_GPIO_WritePin(EFFECT_ON_GPIO_Port, EFFECT_ON_Pin, (GPIO_PinState)effectOn);
-    } else if (!switchPressed && !effectSwitchDebouncer) {
-      effectSwitchDebouncer = 1;
-    }
-  }
-}
-
-#pragma GCC pop_options
+/* Interrupt callbacks and all application code live in App/ (see App/app.cpp). */
 /* USER CODE END 0 */
 
 /**
@@ -147,11 +91,7 @@ int main(void)
   HAL_Init();
 
   /* USER CODE BEGIN Init */
-  effectOn = 0;
-  effectSwitchDown = 0;
 
-  outBufPtr = &i2sData[0];
-  dataReady = 0;
   /* USER CODE END Init */
 
   /* Configure the system clock */
@@ -173,21 +113,7 @@ int main(void)
   MX_SAI1_Init();
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
-  memset(i2sData, 0, BUFFER_SIZE*sizeof(i2sData[0]));
-  memset(i2sRxData, 0, BUFFER_SIZE*sizeof(i2sRxData[0]));
-
-  HAL_ADC_Start_DMA (&hadc1, (uint32_t*) params, PARAMETERS);
-  HAL_TIM_Base_Start(&htim1);
-  //HAL_TIM_Base_Start(&htim2);
-
-  initializeInterface ();
-
-  if (HAL_SAI_Transmit_DMA(&hsai_BlockB1, (uint8_t*)i2sData, BUFFER_SIZE) != HAL_OK
-   || HAL_SAI_Receive_DMA(&hsai_BlockA1, (uint8_t*)i2sRxData, BUFFER_SIZE) != HAL_OK)
-  {
-    return -1;
-  }
-
+  App_Init();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -197,7 +123,7 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    processAudio();
+    App_Loop();
   }
   /* USER CODE END 3 */
 }
@@ -490,7 +416,7 @@ static void MX_TIM1_Init(void)
 
   /* USER CODE END TIM1_Init 1 */
   htim1.Instance = TIM1;
-  htim1.Init.Prescaler = 27500-1;
+  htim1.Init.Prescaler = 275-1;
   htim1.Init.CounterMode = TIM_COUNTERMODE_UP;
   htim1.Init.Period = 1000-1;
   htim1.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
@@ -659,24 +585,7 @@ static void MX_GPIO_Init(void)
 }
 
 /* USER CODE BEGIN 4 */
-void TLV320_WriteRegister(uint8_t registerAddress, uint8_t value)
-{
-	HAL_StatusTypeDef writeResult = HAL_I2C_Mem_Write(&hi2c1, TLV320_I2C_ADDRESS, registerAddress, I2C_MEMADD_SIZE_8BIT, &value, 1, HAL_MAX_DELAY);
-	if (writeResult != HAL_OK) {
-	  uint32_t i2c_error = HAL_I2C_GetError(&hi2c1);
-		Error_Handler();
-	}
-}
 
-uint8_t TLV320_ReadRegister(uint8_t registerAddress)
-{
-	uint8_t value = 0;
-	HAL_StatusTypeDef readResult = HAL_I2C_Mem_Read(&hi2c1, TLV320_I2C_ADDRESS, registerAddress, I2C_MEMADD_SIZE_8BIT, &value, 1, HAL_MAX_DELAY);
-	if (readResult != HAL_OK) {
-		Error_Handler();
-	}
-	return value;
-}
 /* USER CODE END 4 */
 
 /**

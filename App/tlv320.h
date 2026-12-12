@@ -10,22 +10,14 @@
 
 #include "main.h"
 #include <stm32h723xx.h>
-#include <sys/_stdint.h>
-
-extern "C" {
+#include <stdint.h>
 
 /*
- * User code must implement these functions.
+ * User code must implement these functions (see codec.cpp).
  * The library cannot guess where the I2C connection is.
  */
 void TLV320_WriteRegister(uint8_t registerAddress, uint8_t value);
 uint8_t TLV320_ReadRegister(uint8_t registerAddress);
-
-}
-
-
-void TLV320_Initialize();
-
 
 
 namespace TLV320 {

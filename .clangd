@@ -1,0 +1,5 @@
+# clangd (Neovim LSP) reads compiler flags from the CMake build of the debug preset.
+# clangd must also be started with --query-driver (see Docs/Building.md) so it can ask
+# arm-none-eabi-g++ for its built-in include paths and target.
+CompileFlags:
+  CompilationDatabase: build/debug
