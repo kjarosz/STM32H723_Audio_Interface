@@ -13,3 +13,5 @@ Experiments\*
 /compile_commands.json
 CMakeUserPresets.json
 .cache/
+
+*.FCBak
