@@ -11,6 +11,8 @@ The firmware builds with CMake and the GNU Arm toolchain. STM32CubeIDE is not ne
   wins, or you can point at one explicitly with `ARM_TOOLCHAIN_DIR` (compiler `bin` folder) or
   `STM32_PROGRAMMER_DIR` (a standalone STM32CubeProgrammer `bin` folder).
 
+To build and test the DSP code on the PC instead (no board needed), see `Testing.md`.
+
 ## Build and flash
 
 ```
@@ -40,10 +42,14 @@ DAP mode (`arm-none-eabi-gdb -i dap`). The connect/flash commands are the ones i
 ## Editor (Neovim + clangd)
 
 `.clangd` points clangd at `build/debug/compile_commands.json`, which exists after
-`cmake --preset debug`. clangd must be started with `--query-driver=**/arm-none-eabi-*`, which
-lets it ask the cross compiler for its built-in headers and target. Without it `<cstdint>`
-and friends show as missing. Don't set clangd's `compilationDatabasePath` init option: it
-overrides `.clangd`.
+`cmake --preset debug`. The PC-only folders (`Tests/`, `Tools/`, `Host/`) use
+`build/host/compile_commands.json` from `cmake --preset host` instead (see `Testing.md`).
+
+clangd must be started with `--query-driver=**/arm-none-eabi-*,**/mingw64/bin/*`, which lets it
+ask the compilers for their built-in headers and target: the first glob is the cross compiler,
+the second the PC compiler used by the host preset. Without it `<cstdint>` and friends show as
+missing, or the PC files get MSVC's headers. Don't set clangd's `compilationDatabasePath` init
+option: it overrides `.clangd`.
 
 ## Layout
 
@@ -52,6 +58,7 @@ overrides `.clangd`.
 | `Core/`, `Drivers/`, `Middlewares/` | STM32CubeMX | Generated init code, HAL, CMSIS. Edit only inside `USER CODE` blocks. |
 | `App/`         | us            | Firmware glue: DMA buffers, interrupts, knobs, footswitch, codec setup. |
 | `Dsp/`         | us            | Hardware-independent audio code: `Effect` interface, `AudioEngine`, effects. No HAL includes allowed, so it can also be built for the PC. |
+| `Tests/`, `Tools/`, `Host/` | us | PC-only: tests, the `render` listening tool, and their helpers. See `Testing.md`. |
 
 Regenerating code from `STM32H723_audio_interface.ioc` in CubeMX only touches the CubeMX folders.
 `main.c` just calls `App_Init()` and `App_Loop()`.

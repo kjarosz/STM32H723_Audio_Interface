@@ -2,8 +2,12 @@ cmake_minimum_required(VERSION 3.22)
 
 # Configure with a preset:   cmake --preset debug   &&   cmake --build --preset debug
 # (see CMakePresets.json; the toolchain lives in cmake/arm-none-eabi.cmake)
+#
+# The same file builds two things, depending on the compiler:
+#   - firmware for the STM32 (presets debug/release, which use the Arm toolchain file)
+#   - the PC tests and the render tool (preset host, your normal compiler; see Docs/Testing.md)
 
-project(STM32H723_audio_interface LANGUAGES C CXX ASM)
+project(STM32H723_audio_interface LANGUAGES C CXX)
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_EXTENSIONS ON)          # gnu11, as CubeMX code expects
@@ -17,8 +21,7 @@ set(PROJECT_WARNINGS -Wall -Wextra -Wdouble-promotion -Wshadow)
 
 # -----------------------------------------------------------------------------
 # dsp: hardware-independent audio code (effects + audio engine).
-# Must not include HAL or CMSIS headers so the same code can be built for the
-# PC later and its output compared against the pedal.
+# Must not include HAL or CMSIS headers: the same code is built for the PC and tested there.
 # -----------------------------------------------------------------------------
 add_library(dsp STATIC
   Dsp/audio_engine.cpp
@@ -26,6 +29,19 @@ add_library(dsp STATIC
 )
 target_include_directories(dsp PUBLIC Dsp)
 target_compile_options(dsp PRIVATE ${PROJECT_WARNINGS})
+
+if(NOT CMAKE_CROSSCOMPILING)
+  # -----------------------------------------------------------------------------
+  # PC build: tests and tools only. Everything below this block is firmware.
+  # -----------------------------------------------------------------------------
+  enable_testing()
+  add_subdirectory(Host)
+  add_subdirectory(Tests)
+  add_subdirectory(Tools)
+  return()
+endif()
+
+enable_language(ASM)
 
 # -----------------------------------------------------------------------------
 # Vendor code generated/copied by STM32CubeMX (Core/, Drivers/, Middlewares/).

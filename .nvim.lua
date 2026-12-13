@@ -11,6 +11,7 @@ local gcc_efm = table.concat({
   "%f:%l:%c: %trror: %m",
   "%f:%l:%c: %tarning: %m",
   "%f:%l:%c: %m",
+  "%f:%l: %tRROR: %m",  -- doctest's failed checks
 }, ",") .. "," .. vim.o.errorformat
 
 local function notify(msg, level)
@@ -20,7 +21,7 @@ end
 -- Run a command in the background. When it finishes, compiler errors and warnings go to the
 -- quickfix list (:copen, ]q / [q to jump), so the editor stays usable during the build.
 local running = false
-local function run_to_quickfix(label, cmd)
+local function run_to_quickfix(label, cmd, on_success)
   if running then
     notify("A build is already running", vim.log.levels.WARN)
     return
@@ -39,6 +40,7 @@ local function run_to_quickfix(label, cmd)
 
       if result.code == 0 then
         notify(label .. " done" .. (#items > 0 and (" (" .. #items .. " warnings, :copen)") or ""))
+        if on_success then on_success() end
       else
         notify(label .. " failed", vim.log.levels.ERROR)
         if #items > 0 then
@@ -79,6 +81,19 @@ end, "[M]ake: build and [f]lash over ST-LINK")
 map("<leader>mg", function()
   run_in_terminal({ "cmake", "--build", "--preset", preset, "--target", "gdbserver" })
 end, "[M]ake: start ST-LINK [g]db server")
+
+-- PC tests (Docs/Testing.md). Builds with the host preset, configuring it the first time.
+-- Failed checks land in the quickfix list like compiler errors.
+map("<leader>mt", function()
+  local function check()
+    run_to_quickfix("Tests", { "cmake", "--build", "--preset", "host", "--target", "check" })
+  end
+  if vim.uv.fs_stat(root .. "/build/host/build.ninja") then
+    check()
+  else
+    run_to_quickfix("CMake configure (host)", { "cmake", "--preset", "host" }, check)
+  end
+end, "[M]ake: run PC [t]ests")
 
 map("<leader>mp", function()
   preset = preset == "debug" and "release" or "debug"
