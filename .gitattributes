@@ -1,0 +1,2 @@
+# Golden audio files are compared sample by sample: never let git touch line endings in them.
+*.wav binary

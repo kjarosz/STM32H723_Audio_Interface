@@ -3,3 +3,10 @@
 # arm-none-eabi-g++ for its built-in include paths and target.
 CompileFlags:
   CompilationDatabase: build/debug
+---
+# PC-only code (tests, render tool, their helpers) is built by the host preset instead.
+# Needs `cmake --preset host` once, and g++ added to --query-driver (see Docs/Testing.md).
+If:
+  PathMatch: (Tests|Tools|Host)/.*
+CompileFlags:
+  CompilationDatabase: build/host
